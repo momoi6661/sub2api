@@ -1983,7 +1983,9 @@ func filterCodexInputWithOptions(input []any, opts codexInputFilterOptions) []an
 			}
 		}
 
-		if !isCodexToolCallItemType(typ) {
+		// Video read calls and client outputs share an opaque call_id. Keep
+		// it verbatim without applying function-call ID normalization.
+		if !isCodexToolCallItemType(typ) && typ != "video_read_call" && typ != "video_read_call_output" {
 			ensureCopy()
 			delete(newItem, "call_id")
 		}

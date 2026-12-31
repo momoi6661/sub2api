@@ -1744,7 +1744,12 @@ func (r *accountRepository) SetGrokOAuthRefreshErrorIfCredentialsUnchanged(
 func (r *accountRepository) SetOpenAIOAuthErrorIfCredentialsUnchanged(
 	ctx context.Context, id int64, expectedCredentials map[string]any, expectedProxyID *int64, errorMsg string,
 ) (bool, error) {
-	return r.setOAuthErrorIfCredentialsUnchanged(ctx, id, service.PlatformOpenAI, expectedCredentials, expectedProxyID, errorMsg)
+	applied, err := r.setOAuthErrorIfCredentialsUnchanged(ctx, id, service.PlatformOpenAI, expectedCredentials, expectedProxyID, errorMsg)
+	// Quota refresh bypasses SetError. Publish the same event only for a committed state change.
+	if err == nil && applied {
+		r.accountErrorEvents.Notify(id, errorMsg)
+	}
+	return applied, err
 }
 
 func (r *accountRepository) setOAuthErrorIfCredentialsUnchanged(
